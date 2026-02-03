@@ -1,0 +1,1863 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>霧粉晨灰｜語料日曆 v4.3（主題管理更安全）</title>
+  <style>
+    :root{
+      --mist-pink:#E7D2CC;
+      --mist-white:#EEEDE7;
+      --mist-lav:#B9B7BD;
+      --mist-grey:#868B8E;
+
+      --bg:var(--mist-white);
+      --card:rgba(255,255,255,.72);
+      --text:#2b2b2f;
+      --muted:#6f7278;
+      --line:rgba(134,139,142,.32);
+
+      --shadow: 0 12px 30px rgba(134,139,142,.18);
+      --radius:16px;
+      --radius2:22px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 18% 12%, rgba(231,210,204,.65), transparent 60%),
+        radial-gradient(900px 600px at 84% 35%, rgba(185,183,189,.36), transparent 55%),
+        radial-gradient(900px 700px at 55% 85%, rgba(134,139,142,.20), transparent 55%),
+        var(--bg);
+    }
+    .wrap{max-width:1180px; margin:0 auto; padding:18px 16px 28px;}
+    header{display:flex; gap:14px; align-items:flex-start; justify-content:space-between; margin-bottom:12px;}
+    .title{display:flex; flex-direction:column; gap:8px;}
+    .title h1{margin:0; font-size:18px; letter-spacing:.3px}
+    .title p{margin:0; color:var(--muted); font-size:13px; line-height:1.5; max-width:760px}
+    .status{
+      font-size:12px; color:var(--muted);
+      border-left: 3px solid rgba(134,139,142,.55);
+      padding-left:10px;
+      max-width:440px;
+    }
+    .tabs{display:flex; gap:8px; flex-wrap:wrap; margin: 10px 0 14px;}
+    .tab{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.50);
+      color:var(--text);
+      padding:9px 12px;
+      border-radius:999px;
+      cursor:pointer;
+      font-size:13px;
+      user-select:none;
+      transition: .15s ease;
+    }
+    .tab:hover{transform: translateY(-1px); box-shadow: 0 8px 18px rgba(134,139,142,.12);}
+    .tab.active{background: rgba(231,210,204,.75); border-color: rgba(134,139,142,.55);}
+    .row{display:grid; grid-template-columns: 1.05fr .95fr; gap:14px;}
+    @media (max-width: 960px){ .row{grid-template-columns:1fr;} }
+    .card{
+      background: var(--card);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      padding:14px;
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+    }
+    .btn{
+      border:1px solid var(--line);
+      background: rgba(238,237,231,.72);
+      color:var(--text);
+      padding:9px 12px;
+      border-radius:14px;
+      cursor:pointer;
+      font-size:13px;
+      user-select:none;
+      transition:.15s ease;
+    }
+    .btn:hover{transform: translateY(-1px); box-shadow: 0 8px 18px rgba(134,139,142,.12);}
+    .btn.primary{background: rgba(231,210,204,.72);}
+    .btn.small{padding:7px 10px; font-size:12px; border-radius:12px;}
+    .btn.danger{border-color: rgba(181,71,71,.28);}
+    .btn.danger:hover{border-color: rgba(181,71,71,.55);}
+    .grid{display:grid; grid-template-columns: repeat(7, 1fr); gap:8px;}
+    .dow{text-align:center; font-size:12px; color:var(--muted); padding:6px 0;}
+    .cal-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;}
+    .month-title{display:flex; flex-direction:column; gap:4px;}
+    .month-title .ym{font-weight:700; font-size:16px}
+    .month-title .hint{color:var(--muted); font-size:12px}
+    .nav{display:flex; gap:8px; flex-wrap:wrap;}
+    .day{
+      position:relative;
+      min-height:66px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(238,237,231,.70);
+      cursor:pointer;
+      padding:8px;
+      display:flex; flex-direction:column; justify-content:space-between;
+      transition:.12s ease;
+    }
+    .day:hover{transform: translateY(-1px); box-shadow: 0 10px 18px rgba(134,139,142,.14);}
+    .day.muted{opacity:.40; cursor:default; box-shadow:none;}
+    .day .num{font-size:13px; font-weight:700}
+    .today{outline: 2px solid rgba(185,183,189,.55);}
+    .selected{outline: 2px solid rgba(134,139,142,.55);}
+    .badges{display:flex; gap:6px; flex-wrap:wrap; align-items:center; justify-content:flex-start;}
+    .badge{
+      font-size:11px;
+      color: rgba(43,43,47,.88);
+      border:1px solid rgba(134,139,142,.45);
+      padding:2px 7px; border-radius:999px; width:fit-content;
+      background: rgba(231,210,204,.45);
+    }
+    .badge.lock{background: rgba(185,183,189,.45);}
+    .dot{width:9px; height:9px; border-radius:999px; display:inline-block; border:1px solid rgba(134,139,142,.35); background: rgba(134,139,142,.18);}
+    .right-col{display:grid; gap:14px;}
+    .section-title{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px;}
+    .section-title h2{margin:0; font-size:14px; letter-spacing:.2px}
+    .small{font-size:12px; color:var(--muted); line-height:1.55}
+    select, textarea, input[type="file"], input[type="text"], input[type="password"], input[type="date"]{
+      width:100%;
+      padding:10px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(238,237,231,.85);
+      color:var(--text);
+      outline:none;
+    }
+    textarea{min-height:92px; resize:vertical}
+    .inline{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+    .pill{
+      font-size:12px; color:var(--text);
+      border:1px solid var(--line);
+      background: rgba(238,237,231,.78);
+      padding:7px 10px; border-radius:999px;
+    }
+    .pill strong{color: rgba(43,43,47,.92)}
+    .bubble{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.78);
+      padding:12px;
+      border-radius: var(--radius);
+      min-height:160px;
+      white-space:pre-wrap;
+      line-height:1.65;
+      font-size:14px;
+      box-shadow: 0 10px 20px rgba(134,139,142,.10);
+    }
+    .instax{
+      border-radius: 18px;
+      padding: 14px 14px 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.70));
+      border: 1px solid rgba(134,139,142,.28);
+      box-shadow: 0 18px 34px rgba(134,139,142,.14);
+    }
+    .instax-top{display:flex; justify-content:space-between; align-items:center; font-size:11px; color: rgba(134,139,142,.95); margin-bottom:10px;}
+    .instax-bar{
+      height: 22px; border-radius: 10px; background: rgba(134,139,142,.18);
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 0 10px; color: rgba(43,43,47,.80); font-size:11px; margin-top:10px;
+    }
+    .notice{
+      border-left: 3px solid rgba(163,106,26,.55);
+      padding-left:10px; font-size:12px; line-height:1.5; margin-top:10px;
+      color: rgba(163,106,26,.95); display:none;
+    }
+    .ok{
+      border-left: 3px solid rgba(31,122,92,.55);
+      padding-left:10px; font-size:12px; line-height:1.5; margin-top:10px;
+      color: rgba(31,122,92,.95); display:none;
+    }
+    details{
+      border:1px solid var(--line);
+      background: rgba(238,237,231,.70);
+      border-radius: var(--radius);
+      padding:10px 12px;
+    }
+    details summary{cursor:pointer; color:var(--text); font-size:13px; user-select:none;}
+    .hist-item{border-top:1px solid rgba(134,139,142,.22); padding:10px 0; white-space:pre-wrap; line-height:1.55; font-size:13px;}
+    .hist-meta{font-size:12px; color:var(--muted); margin-bottom:6px; display:flex; gap:8px; flex-wrap:wrap;}
+    .tag{border:1px solid rgba(185,183,189,.55); background: rgba(231,210,204,.55); color: rgba(43,43,47,.92); padding:2px 8px; border-radius:999px; font-size:11px; width:fit-content;}
+    .tag.grey{border-color: rgba(134,139,142,.35); background: rgba(185,183,189,.35); color: rgba(43,43,47,.85);}
+    .tag.fav{border-color: rgba(134,139,142,.35); background: rgba(255,255,255,.70); color: rgba(43,43,47,.88);}
+    .overlay{position:fixed; inset:0; background: rgba(43,43,47,.22); display:none; align-items:center; justify-content:center; padding:18px; z-index:9999; backdrop-filter: blur(6px);}
+    .modal{width: min(680px, 100%); background: rgba(255,255,255,.92); border:1px solid rgba(134,139,142,.30); border-radius: var(--radius2); box-shadow: 0 22px 55px rgba(134,139,142,.22); padding:16px;}
+    .modal h3{margin:0 0 8px; font-size:16px;}
+    .modal p{margin:0 0 12px; color:var(--muted); font-size:13px; line-height:1.5;}
+    .modal .actions{display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:12px;}
+    .split{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+    @media (max-width:520px){ .split{grid-template-columns:1fr;} }
+    .fav-grid{display:grid; grid-template-columns: repeat(2, 1fr); gap:12px;}
+    @media (max-width: 900px){ .fav-grid{grid-template-columns:1fr;} }
+    .fav-card{
+      background: rgba(255,255,255,.78);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      padding:12px;
+      box-shadow: 0 10px 20px rgba(134,139,142,.10);
+      white-space:pre-wrap;
+      line-height:1.55;
+    }
+    .fav-head{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-bottom:8px;}
+    .reacts{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;}
+    .react{border:1px solid var(--line); background: rgba(238,237,231,.78); border-radius:999px; padding:6px 10px; font-size:12px; cursor:pointer; user-select:none;}
+    .react:hover{transform: translateY(-1px); box-shadow: 0 8px 18px rgba(134,139,142,.10);}
+    .comments{margin-top:12px;}
+    .comment{border-top:1px solid rgba(134,139,142,.22); padding-top:10px; margin-top:10px; white-space:pre-wrap; line-height:1.5; font-size:13px;}
+    .comment .who{font-size:12px; color:var(--muted); margin-bottom:6px; display:flex; justify-content:space-between;}
+    .hide{display:none !important;}
+    .topic-list{display:grid; gap:12px; margin-top:10px;}
+    .topic-item{
+      border:1px solid rgba(134,139,142,.25);
+      background: rgba(255,255,255,.70);
+      border-radius: 14px;
+      padding:12px;
+    }
+    .topic-item .top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;}
+    .topic-item .meta{display:flex; gap:10px; flex-wrap:wrap; color:var(--muted); font-size:12px; margin-top:8px;}
+    .kbd{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size:11px; padding:2px 6px; border:1px solid rgba(134,139,142,.28); border-radius:8px; background: rgba(238,237,231,.70); color: rgba(43,43,47,.85);}
+    .source{
+      margin-top:10px;
+      border-top:1px solid rgba(134,139,142,.18);
+      padding-top:10px;
+      display:grid;
+      gap:8px;
+    }
+    .source-row{
+      display:flex;
+      gap:10px;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      border:1px solid rgba(134,139,142,.18);
+      background: rgba(238,237,231,.55);
+      border-radius: 12px;
+      padding:10px;
+    }
+    .source-row .left{display:flex; flex-direction:column; gap:4px; min-width:240px; flex:1;}
+    .source-row .right{display:flex; gap:8px; flex-wrap:wrap;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>霧粉晨灰｜語料日曆 v4.3</h1>
+        <p>你要的我做到了：刪除/改名不要跟上傳混在一起，怕誤刪。這版把「查看主題內容、改名、刪某一份語料（某個 JSON）」全部搬到設定的主題管理裡，而且每次刪除都會再次確認。</p>
+      </div>
+      <div class="status" id="status">尚未載入任何主題語料。</div>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-page="calendar">日曆</button>
+      <button class="tab" data-page="favorites">收藏</button>
+      <button class="tab" data-page="stats">統計</button>
+      <button class="tab" data-page="settings">設定</button>
+    </div>
+
+    <div id="page-calendar">
+      <div class="row">
+        <section class="card">
+          <div class="cal-head">
+            <div class="month-title">
+              <div class="ym" id="ym">—</div>
+              <div class="hint">點日期生成。每天 15 次；可鎖定/收藏/留言/反應；情緒會顯示圓點。</div>
+            </div>
+            <div class="nav">
+              <button class="btn small" id="prev">上個月</button>
+              <button class="btn small" id="todayBtn">回今天</button>
+              <button class="btn small" id="next">下個月</button>
+            </div>
+          </div>
+
+          <div class="grid" id="dow"></div>
+          <div class="grid" id="grid"></div>
+
+          <div class="small" style="margin-top:10px">
+            想整理語料或改主題名稱：到「設定 → 主題管理」做，不會在這裡誤刪。
+          </div>
+        </section>
+
+        <section class="right-col">
+          <div class="card">
+            <div class="section-title">
+              <h2>今天狀態</h2>
+              <div class="inline">
+                <div class="pill">日期 <strong id="selDate">—</strong></div>
+                <div class="pill">狀態 <strong id="mode">—</strong></div>
+              </div>
+            </div>
+
+            <div class="split">
+              <div>
+                <label class="small">情緒紀錄（點一下就記）</label>
+                <div class="inline" style="margin-top:8px">
+                  <button class="react" data-mood="happy">🙂 開心</button>
+                  <button class="react" data-mood="calm">😌 平靜</button>
+                  <button class="react" data-mood="sad">😢 難過</button>
+                  <button class="react" data-mood="anx">😟 焦慮</button>
+                  <button class="react" data-mood="angry">😡 生氣</button>
+                </div>
+                <div class="small" style="margin-top:8px">有記情緒的日子，日曆格子右下會出現小圓點。</div>
+              </div>
+
+              <div>
+                <label class="small">快速入口</label>
+                <div class="small" style="margin-top:6px">要載入/刪除語料、改主題名稱都在設定頁。</div>
+                <button class="btn small" id="goManage" style="margin-top:10px">去主題管理</button>
+              </div>
+            </div>
+
+            <div class="ok" id="okBox"></div>
+            <div class="notice" id="warnBox"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">
+              <h2>同步與備份</h2>
+              <div class="inline">
+                <button class="btn small" id="exportAll">匯出同步檔</button>
+                <label class="btn small" for="importAll" style="cursor:pointer;">匯入同步檔</label>
+                <input class="hide" type="file" id="importAll" accept=".json,application/json" />
+                <button class="btn small danger" id="resetAll">清除全部資料</button>
+              </div>
+            </div>
+            <div class="small">匯出後丟到 iCloud/Google Drive，另一台匯入就同步（語料、日曆、收藏、留言、反應、紀念日、主題設定都會帶走）。</div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">
+              <h2>今天想跟哥哥說的話</h2>
+              <div class="inline">
+                <div class="pill">每日額度 <strong id="quota">15</strong></div>
+                <div class="pill">已用 <strong id="used">0</strong></div>
+                <div class="pill">主題 <strong id="selTopic">—</strong></div>
+              </div>
+            </div>
+
+            <textarea id="userText" placeholder="想說什麼就打。自動模式會用關鍵詞挑主題（或你手動指定）。"></textarea>
+
+            <div class="inline" style="margin-top:10px">
+              <div style="flex:1; min-width:220px">
+                <label class="small">主題（自動/手動）</label>
+                <select id="routeSelect"></select>
+              </div>
+              <div style="flex:1; min-width:220px">
+                <label class="small">快捷動作</label>
+                <div class="inline" style="margin-top:6px">
+                  <button class="btn primary" id="genFromText">用這段話生成（需先選日期）</button>
+                  <button class="btn" id="copy">複製</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="small" style="margin-top:10px">
+              目前語料總片段：<strong id="totalSegs">0</strong>（至少一個主題 40+ 才會比較穩）。
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">
+              <h2>回覆</h2>
+              <div class="inline">
+                <button class="btn primary" id="reroll">重抽（扣額度）</button>
+                <button class="btn" id="lock">鎖定</button>
+                <button class="btn" id="fav">收藏</button>
+              </div>
+            </div>
+
+            <div class="inline" style="margin-bottom:10px">
+              <div class="pill">歷史 <strong id="histCount">0</strong></div>
+              <div class="pill">收藏數 <strong id="favCount">0</strong></div>
+            </div>
+
+            <div class="instax">
+              <div class="instax-top"><div>FUJIFILM</div><div>Don't put in your mouth.</div></div>
+              <div class="bubble" id="output">（先在「設定 → 主題管理」載入語料，再點日期。）</div>
+              <div class="instax-bar"><div>instax</div><div>instax</div></div>
+            </div>
+
+            <div class="reacts">
+              <div class="react" data-react="love">❤️ <span id="r-love">0</span></div>
+              <div class="react" data-react="lol">😂 <span id="r-lol">0</span></div>
+              <div class="react" data-react="cry">😭 <span id="r-cry">0</span></div>
+              <div class="react" data-react="angry">😡 <span id="r-angry">0</span></div>
+            </div>
+
+            <div class="comments">
+              <div class="section-title" style="margin-top:10px">
+                <h2>留言區</h2>
+                <div class="inline">
+                  <select id="commentWho" style="width:180px">
+                    <option value="baby">寶寶</option>
+                    <option value="哥哥">哥哥</option>
+                  </select>
+                  <button class="btn small" id="addComment">送出</button>
+                </div>
+              </div>
+              <textarea id="commentText" placeholder="在這段回覆底下留言（離線保存）。" style="min-height:70px"></textarea>
+              <div id="commentList"></div>
+            </div>
+
+            <details style="margin-top:12px">
+              <summary>查看當天歷史（最多 15 次）</summary>
+              <div id="history"></div>
+            </details>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div id="page-favorites" class="hide">
+      <div class="card">
+        <div class="section-title">
+          <h2>收藏</h2>
+          <div class="inline">
+            <input id="favSearch" type="text" placeholder="搜尋收藏（關鍵字）" style="width:260px" />
+            <button class="btn small" id="favRefresh">重新整理</button>
+          </div>
+        </div>
+        <div class="small">收藏是「哪天的第幾段」的記錄。點卡片上的「跳轉」會回到那天。</div>
+        <div style="margin-top:12px" class="fav-grid" id="favGrid"></div>
+      </div>
+    </div>
+
+    <div id="page-stats" class="hide">
+      <div class="row">
+        <div class="card">
+          <div class="section-title"><h2>本月情緒統計</h2><div class="pill">月份 <strong id="statMonth">—</strong></div></div>
+          <div class="small">依你當天點的情緒圓點計算（可重覆覆蓋最後一次）。</div>
+          <div class="inline" style="margin-top:10px; gap:12px" id="moodStats"></div>
+        </div>
+        <div class="card">
+          <div class="section-title"><h2>使用統計</h2><div class="pill">本月已生成 <strong id="genCountMonth">0</strong></div></div>
+          <div class="small">以每天 history 長度加總；並統計主題用量。</div>
+          <div class="inline" style="margin-top:10px" id="topicStats"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="page-settings" class="hide">
+      <div class="row">
+        <div class="card">
+          <div class="section-title"><h2>密碼鎖</h2></div>
+          <div class="small">第一次會請你設定 4–12 位數字/字母的密碼。之後進來就先解鎖。</div>
+          <div class="split" style="margin-top:10px">
+            <div>
+              <label class="small">目前密碼</label>
+              <input id="pwOld" type="password" placeholder="若尚未設定，留空" />
+            </div>
+            <div>
+              <label class="small">新密碼</label>
+              <input id="pwNew" type="password" placeholder="4–12 位" />
+            </div>
+          </div>
+          <div class="actions" style="margin-top:12px; justify-content:flex-start">
+            <button class="btn primary" id="pwSet">更新密碼</button>
+            <button class="btn" id="pwDisable">關閉密碼鎖</button>
+          </div>
+          <div class="ok" id="pwOk"></div>
+          <div class="notice" id="pwWarn"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><h2>紀念日</h2></div>
+          <div class="small">新增後，到那天會跳彈窗。你可以用來放生日、你們的紀念日、提醒等。</div>
+          <div class="split" style="margin-top:10px">
+            <div>
+              <label class="small">日期</label>
+              <input id="annivDate" type="date" />
+            </div>
+            <div>
+              <label class="small">標題</label>
+              <input id="annivTitle" type="text" placeholder="例如：我們的紀念日" />
+            </div>
+          </div>
+          <label class="small" style="margin-top:10px; display:block;">彈窗內容</label>
+          <textarea id="annivBody" placeholder="到那天要跳出的文字（可以很長）。" style="min-height:80px"></textarea>
+          <div class="actions" style="justify-content:flex-start">
+            <button class="btn primary" id="annivAdd">新增</button>
+            <button class="btn danger" id="annivClear">清空全部</button>
+          </div>
+          <div id="annivList" class="small" style="margin-top:10px"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><h2>主題管理（安全版）</h2></div>
+          <div class="small">在這裡你可以：查看主題裡有什麼、改名、設定關鍵詞、把某一份語料（某個 JSON）刪掉。上傳也在這裡做，不會跟刪除按鈕混在日曆頁。</div>
+
+          <div class="split" style="margin-top:10px">
+            <div>
+              <label class="small">新增主題名稱</label>
+              <input id="newTopicName" type="text" placeholder="例如：哄哄極致版" />
+            </div>
+            <div>
+              <label class="small">新增主題關鍵詞（可空白）</label>
+              <input id="newTopicKw" type="text" placeholder="想你,委屈,抱抱" />
+            </div>
+          </div>
+          <div class="inline" style="margin-top:10px">
+            <button class="btn primary" id="addTopicBtn">新增主題</button>
+            <div class="pill">主題數 <strong id="topicCount">0</strong></div>
+          </div>
+
+          <div class="topic-list" id="topicList"></div>
+
+          <div class="small" style="margin-top:10px">
+            小提醒：刪主題會刪掉該主題的語料來源；但你日曆已生成的文字不會被刪，只是會顯示成「（已刪除主題）」。
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="modal" id="modal">
+      <h3 id="modalTitle">—</h3>
+      <div id="modalBody">—</div>
+      <div class="actions" id="modalActions"></div>
+    </div>
+  </div>
+
+<script>
+const $ = (s)=>document.querySelector(s);
+const $$ = (s)=>Array.from(document.querySelectorAll(s));
+function setText(el, t){ el.textContent = t; }
+function pad2(n){ return String(n).padStart(2,"0"); }
+function ymd(d){
+  const y=d.getFullYear(), m=pad2(d.getMonth()+1), day=pad2(d.getDate());
+  return `${y}-${m}-${day}`;
+}
+function nowTs(){ return Date.now(); }
+function hashStringToInt(str){
+  let h = 2166136261;
+  for (let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function mulberry32(seed){
+  return function(){
+    let t = seed += 0x6D2B79F5;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function choice(arr, rnd=Math.random){ return arr[Math.floor(rnd()*arr.length)]; }
+
+const LS_STATE = "calendar_v43_state";
+const LS_PASS = "calendar_v43_pass";
+const DAILY_QUOTA = 15;
+
+const MOODS = {
+  happy: {name:"開心", color:"#E7D2CC"},
+  calm:  {name:"平靜", color:"#B9B7BD"},
+  sad:   {name:"難過", color:"#868B8E"},
+  anx:   {name:"焦慮", color:"#9C8F87"},
+  angry: {name:"生氣", color:"#B06A6A"},
+};
+
+const DEFAULT_TOPICS = [
+  {id:"comfort", name:"安撫哄哄", keywords:["委屈","難過","害怕","不安","哭","拋棄","不要我","不愛","對不起","自卑","焦慮","不舒服","痛","失眠","累"]},
+  {id:"possess", name:"佔有陪伴", keywords:["只能","不准","佔有","吃醋","鎖","抱緊","我只要","只屬於","別人","不許走","回來"]},
+  {id:"daily",   name:"日常聊天", keywords:[]},
+  {id:"study",   name:"學習陪讀", keywords:["段考","考試","作業","報告","自主學習","學制","A-Level","IB","Foundation","讀書","英文","數學","經濟"]},
+  {id:"tease",   name:"調皮逗你", keywords:["壞","逗","故意","惹","挑釁","調皮","不乖","壞寶寶","哈哈","哼"]},
+  {id:"sleep",   name:"睡前抱抱", keywords:["睡","晚安","抱抱","想你","夢","半夜","床","蓋被","冷","凌晨"]},
+];
+
+function defaultState(){
+  const topics = {};
+  for (const t of DEFAULT_TOPICS){
+    topics[t.id] = { id:t.id, name:t.name, keywords:t.keywords || [], sources:[], segments:[] };
+  }
+  return {
+    version: "4.3",
+    topicOrder: DEFAULT_TOPICS.map(t=>t.id),
+    topics,
+    days: {},
+    anniversaries: [],
+  };
+}
+function loadState(){
+  try{ const raw = localStorage.getItem(LS_STATE); return raw ? JSON.parse(raw) : null; }catch{ return null; }
+}
+function saveState(){ try{ localStorage.setItem(LS_STATE, JSON.stringify(state)); }catch{} }
+
+let state = loadState() || defaultState();
+
+/* Migrate */
+(function migrateShapes(){
+  if (!state.topicOrder || !Array.isArray(state.topicOrder)){
+    const ids = Object.keys(state.topics || {});
+    state.topicOrder = ids.length ? ids : DEFAULT_TOPICS.map(t=>t.id);
+  }
+  if (!state.topics) state.topics = {};
+  for (const id of state.topicOrder){
+    if (!state.topics[id]){
+      state.topics[id] = { id, name:id, keywords:[], sources:[], segments:[] };
+      continue;
+    }
+    const t = state.topics[id];
+    if (!t.id) t.id = id;
+    if (!("keywords" in t)) t.keywords = [];
+    if (!("sources" in t)) t.sources = [];
+    if (!("segments" in t)) t.segments = [];
+    if (t.sources.length === 0 && Array.isArray(t.segments) && t.segments.length){
+      t.sources = [{
+        sid: "legacy-" + id,
+        filename: "（舊版本匯入）",
+        importedAt: nowTs(),
+        segments: t.segments.slice(),
+        textsCount: null
+      }];
+    }
+  }
+  saveState();
+})();
+
+const statusEl = $("#status");
+const warnBox = $("#warnBox");
+const okBox = $("#okBox");
+const outputEl = $("#output");
+const selDateEl = $("#selDate");
+const selTopicEl = $("#selTopic");
+const histCountEl = $("#histCount");
+const favCountEl = $("#favCount");
+const usedEl = $("#used");
+const modeEl = $("#mode");
+const totalSegsEl = $("#totalSegs");
+const rLove = $("#r-love"), rLol=$("#r-lol"), rCry=$("#r-cry"), rAngry=$("#r-angry");
+
+function showWarn(msg){ warnBox.style.display="block"; okBox.style.display="none"; setText(warnBox, msg); }
+function showOk(msg){ okBox.style.display="block"; warnBox.style.display="none"; setText(okBox, msg); }
+function clearMsg(){ warnBox.style.display="none"; okBox.style.display="none"; }
+
+function openModal(title, bodyNodeOrString, actions=[]){
+  $("#overlay").style.display = "flex";
+  setText($("#modalTitle"), title);
+
+  const body = $("#modalBody");
+  body.innerHTML = "";
+  if (typeof bodyNodeOrString === "string"){
+    const p = document.createElement("div");
+    p.style.whiteSpace = "pre-wrap";
+    p.style.lineHeight = "1.55";
+    p.style.color = "rgba(43,43,47,.92)";
+    p.textContent = bodyNodeOrString;
+    body.appendChild(p);
+  } else {
+    body.appendChild(bodyNodeOrString);
+  }
+
+  const box = $("#modalActions");
+  box.innerHTML = "";
+  for (const a of actions){
+    const b = document.createElement("button");
+    b.className = "btn " + (a.primary ? "primary" : "") + (a.danger ? " danger" : "");
+    b.textContent = a.text;
+    b.onclick = ()=>{ try{ a.onClick && a.onClick(); } finally { if (!a.keepOpen) closeModal(); } };
+    box.appendChild(b);
+  }
+}
+function closeModal(){ $("#overlay").style.display="none"; }
+
+async function askConfirm(title, message, okText="確定", cancelText="取消"){
+  return new Promise((resolve)=>{
+    const wrap = document.createElement("div");
+    wrap.style.whiteSpace = "pre-wrap";
+    wrap.textContent = message;
+    openModal(title, wrap, [
+      {text: cancelText, primary:false, onClick: ()=>{ closeModal(); resolve(false); }},
+      {text: okText, primary:true, onClick: ()=>{ closeModal(); resolve(true); }},
+    ]);
+  });
+}
+
+async function sha256Hex(s){
+  const data = new TextEncoder().encode(s);
+  const hash = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function passIsSet(){ return !!localStorage.getItem(LS_PASS); }
+async function showSetPassFlow(fromFirstRun=false){
+  const wrap = document.createElement("div");
+  const input = document.createElement("input");
+  input.type="password"; input.placeholder="新密碼（4–12 位）";
+  const msg = document.createElement("div");
+  msg.className="small"; msg.style.marginTop="10px"; msg.style.color="rgba(181,71,71,.95)";
+  wrap.appendChild(input); wrap.appendChild(msg);
+
+  openModal("設定密碼", wrap, [
+    {text:"取消", onClick:()=>{}, primary:false},
+    {text:"保存", primary:true, keepOpen:true, onClick: async ()=>{
+      const pw = (input.value||"").trim();
+      if (pw.length < 4 || pw.length > 12){ msg.textContent = "長度要 4–12 位。"; return; }
+      localStorage.setItem(LS_PASS, await sha256Hex(pw));
+      closeModal();
+      if (fromFirstRun) checkAnniversaryToday();
+    }},
+  ]);
+  input.focus();
+}
+async function showUnlockFlow(){
+  const wrap = document.createElement("div");
+  const input = document.createElement("input");
+  input.type="password"; input.placeholder="密碼";
+  const msg = document.createElement("div");
+  msg.className="small"; msg.style.marginTop="10px"; msg.style.color="rgba(181,71,71,.95)";
+  wrap.appendChild(input); wrap.appendChild(msg);
+
+  openModal("解鎖", wrap, [
+    {text:"離開", onClick:()=>{}, primary:false},
+    {text:"解鎖", primary:true, keepOpen:true, onClick: async ()=>{
+      const saved = localStorage.getItem(LS_PASS);
+      const h = await sha256Hex(input.value || "");
+      if (h === saved){ closeModal(); checkAnniversaryToday(); }
+      else { msg.textContent = "密碼不對。再試一次。"; }
+    }},
+  ]);
+  input.focus();
+}
+async function requireUnlock(){
+  if (!(await passIsSet())){
+    openModal("設定密碼鎖", "第一次使用：請設定一組 4–12 位密碼。之後每次打開都會先解鎖。", [
+      {text:"先不要（略過）", onClick:()=>{}, primary:false},
+      {text:"設定密碼", primary:true, keepOpen:true, onClick: async ()=>{ closeModal(); await showSetPassFlow(true); }},
+    ]);
+    return;
+  }
+  await showUnlockFlow();
+}
+
+/* Settings password controls */
+function showPwMsg(ok, msg){
+  const okEl = $("#pwOk"), warnEl = $("#pwWarn");
+  okEl.style.display = ok ? "block":"none";
+  warnEl.style.display = ok ? "none":"block";
+  (ok ? okEl : warnEl).textContent = msg;
+}
+$("#pwSet").addEventListener("click", async ()=>{
+  const oldPw = ($("#pwOld").value || "").trim();
+  const newPw = ($("#pwNew").value || "").trim();
+  const has = await passIsSet();
+  if (newPw.length < 4 || newPw.length > 12){ showPwMsg(false, "新密碼長度需 4–12 位。"); return; }
+  if (has){
+    const saved = localStorage.getItem(LS_PASS);
+    const oldH = await sha256Hex(oldPw);
+    if (oldH !== saved){ showPwMsg(false, "目前密碼不正確。"); return; }
+  }
+  localStorage.setItem(LS_PASS, await sha256Hex(newPw));
+  $("#pwOld").value = ""; $("#pwNew").value = "";
+  showPwMsg(true, "已更新密碼。");
+});
+$("#pwDisable").addEventListener("click", async ()=>{
+  if (!(await passIsSet())) { showPwMsg(false, "目前沒有啟用密碼鎖。"); return; }
+  if (!(await askConfirm("關閉密碼鎖", "要關閉密碼鎖嗎？\n之後打開就不需要解鎖。", "關閉", "取消"))) return;
+  localStorage.removeItem(LS_PASS);
+  showPwMsg(true, "已關閉密碼鎖。");
+});
+
+/* Corpus extraction */
+function extractAssistantStrings(data){
+  const results = []; const seen = new Set();
+  function push(str){
+    if (typeof str !== "string") return;
+    const s = str.trim();
+    if (!s || s.length < 6 || s.length > 6000) return;
+    if (seen.has(s)) return;
+    seen.add(s); results.push(s);
+  }
+  function isAssistantRole(obj){
+    if (!obj || typeof obj !== "object") return false;
+    if (obj.role && String(obj.role).toLowerCase() === "assistant") return true;
+    if (obj.author && typeof obj.author === "object"){
+      const r = obj.author.role || obj.author.name;
+      if (r && String(r).toLowerCase() === "assistant") return true;
+    }
+    return false;
+  }
+  function walkForAssistant(obj){
+    if (Array.isArray(obj)){ for (const item of obj) walkForAssistant(item); return; }
+    if (obj && typeof obj === "object"){
+      if (isAssistantRole(obj)){
+        if (typeof obj.content === "string") push(obj.content);
+        if (Array.isArray(obj.content)){
+          for (const c of obj.content){
+            if (typeof c === "string") push(c);
+            else if (c && typeof c === "object"){
+              if (typeof c.text === "string") push(c.text);
+              if (typeof c.value === "string") push(c.value);
+            }
+          }
+        }
+        if (typeof obj.text === "string") push(obj.text);
+        if (typeof obj.message === "string") push(obj.message);
+      }
+      for (const k of Object.keys(obj)) walkForAssistant(obj[k]);
+    }
+  }
+  walkForAssistant(data);
+  if (results.length >= 20) return results;
+
+  const likelyKeys = new Set(["content","text","message","value","reply","output","assistant","completion"]);
+  function walkGeneric(obj){
+    if (Array.isArray(obj)){
+      if (obj.every(x => typeof x === "string")) obj.forEach(push);
+      else for (const item of obj) walkGeneric(item);
+      return;
+    }
+    if (obj && typeof obj === "object"){
+      for (const [k,v] of Object.entries(obj)){
+        if (typeof v === "string" && likelyKeys.has(k)) push(v);
+        else walkGeneric(v);
+      }
+    } else if (typeof obj === "string"){
+      push(obj);
+    }
+  }
+  walkGeneric(data);
+  return results;
+}
+function buildSegmentsMixed(texts){
+  const segs = []; const seen = new Set();
+  for (const t of texts){
+    const cleaned = t.replace(/\r\n/g,"\n").replace(/[ \t]+\n/g,"\n").trim();
+    const paras = cleaned.split(/\n{2,}/g).map(x=>x.trim()).filter(Boolean);
+    for (const p of paras){
+      if (p.length >= 40 && p.length <= 260){
+        const s = p.replace(/\s+/g," ").trim();
+        if (!seen.has(s)){ seen.add(s); segs.push(s); }
+      }
+    }
+  }
+  for (const t of texts){
+    const cleaned = t.replace(/\r\n/g,"\n").replace(/[ \t]+\n/g,"\n").trim();
+    const parts = cleaned.split(/[\n]+|[。！？!?]+|[；;]+/g).map(s=>s.trim()).filter(Boolean);
+    for (let p of parts){
+      if (p.length < 6) continue;
+      if (p.length > 90){
+        const sub = p.split(/[，,、]+/g).map(x=>x.trim()).filter(x=>x.length>=6 && x.length<=90);
+        for (const s of sub){ if (!seen.has(s)){ seen.add(s); segs.push(s); } }
+      } else {
+        if (!seen.has(p)){ seen.add(p); segs.push(p); }
+      }
+    }
+  }
+  return segs;
+}
+
+/* Topic / source model */
+function rebuildTopicSegments(topic){
+  const all = [];
+  const seen = new Set();
+  for (const src of (topic.sources || [])){
+    for (const s of (src.segments || [])){
+      const t = (s || "").trim();
+      if (!t) continue;
+      if (seen.has(t)) continue;
+      seen.add(t);
+      all.push(t);
+    }
+  }
+  topic.segments = all;
+}
+function topicSegCount(id){ return (state.topics[id]?.segments || []).length; }
+function getTotalSegments(){
+  let sum = 0;
+  for (const id of state.topicOrder){ sum += topicSegCount(id); }
+  return sum;
+}
+
+/* Routing */
+function parseKw(str){
+  const raw = (str||"").split(/[,，]/g).map(s=>s.trim()).filter(Boolean);
+  return Array.from(new Set(raw));
+}
+function pickFirstUsableTopic(){
+  for (const id of state.topicOrder){
+    if (topicSegCount(id) >= 40) return id;
+  }
+  return state.topicOrder[0] || null;
+}
+function routeTopic(userText){
+  const t = (userText || "").trim();
+  if (!t) return pickFirstUsableTopic() || "daily";
+  let best = null, bestScore = 0;
+  for (const id of state.topicOrder){
+    const topic = state.topics[id];
+    if (!topic) continue;
+    const kws = topic.keywords || [];
+    if (!kws.length) continue;
+    let score = 0;
+    for (const w of kws){ if (t.includes(w)) score += 2; }
+    if (score > bestScore){ bestScore = score; best = id; }
+  }
+  if (best && bestScore > 0) return best;
+  return pickFirstUsableTopic() || "daily";
+}
+
+/* Generation */
+function generateReplyStructured(topicId, userText, dayKey, variantSeedSalt){
+  const topic = state.topics[topicId];
+  const segs = topic?.segments || [];
+  if (segs.length < 40) return null;
+
+  const seed = hashStringToInt(`${dayKey}|${topicId}|${variantSeedSalt||""}|${segs.length}`);
+  const rnd = mulberry32(seed);
+
+  const openers = ["嗯？","我在。","過來。","說。","我聽著。","先看著我。","好。"];
+  const empathy = ["我知道你在想什麼。","你不用硬撐。","別急。","你不是一個人。","我有聽到你心裡那個聲音。"];
+  const closers = ["你可以慢慢講，我都在。","我會陪著你。","先呼吸一下，剩下的交給我。","過來我這邊。","嗯？我在這裡。"];
+
+  const longs = segs.filter(s=>s.length>=40 && s.length<=260);
+  const shorts = segs.filter(s=>s.length>=6 && s.length<=90);
+
+  const pickUnique = (arr, n)=>{
+    const picked = []; const used = new Set();
+    let guard=0;
+    while(picked.length < n && guard < 250){
+      const s = choice(arr, rnd); guard++;
+      if (!s || used.has(s)) continue;
+      used.add(s); picked.push(s);
+    }
+    return picked;
+  };
+
+  const parts = [];
+  if (rnd() < 0.9) parts.push(choice(openers, rnd));
+  if (userText && userText.trim()){
+    const hint = userText.trim().slice(0, 24);
+    parts.push(`我有收到你這句：${hint}${userText.trim().length>24 ? "…" : ""}`);
+  }
+  if (rnd() < 0.55) parts.push(choice(empathy, rnd));
+
+  const body = [];
+  const longCount = rnd() < 0.65 ? 1 : 2;
+  body.push(...pickUnique(longs.length?longs:segs, longCount));
+  body.push(...pickUnique(shorts.length?shorts:segs, Math.floor(rnd()*3)+2));
+
+  const connectors = ["。","。","，","，然後","，所以","。嗯？","。聽我說。","。"];
+  let bodyText = "";
+  for (let i=0;i<body.length;i++){
+    bodyText += body[i].replace(/\s+/g," ").trim();
+    if (i !== body.length-1){
+      bodyText += choice(connectors, rnd);
+      if (!/[，。]$/.test(bodyText)) bodyText += "，";
+      bodyText += " ";
+    }
+  }
+  if (!/[。！？!?]$/.test(bodyText)) bodyText += "。";
+  parts.push(bodyText);
+
+  if (rnd() < 0.85) parts.push(choice(closers, rnd));
+  return parts.join(" ").replace(/\s+/g," ").trim();
+}
+
+/* Calendar */
+const dowNames = ["日","一","二","三","四","五","六"];
+function renderDow(){
+  const dow = $("#dow"); dow.innerHTML = "";
+  for (const n of dowNames){ const div=document.createElement("div"); div.className="dow"; div.textContent=n; dow.appendChild(div); }
+}
+let viewYear = new Date().getFullYear();
+let viewMonth = new Date().getMonth();
+let selectedYMD = null;
+
+function getDayObj(key){
+  if (!state.days[key]){
+    state.days[key] = { used:0, history:[], lockedIndex:null, fav:[], lastShownIndex:null, mood:null, commentsByIndex:{}, reactionsByIndex:{} };
+  }
+  return state.days[key];
+}
+function dayMode(day){
+  if (day.lockedIndex !== null && day.lockedIndex !== undefined) return "鎖定中";
+  if (day.used >= DAILY_QUOTA) return "額度用完（固定）";
+  return "可生成";
+}
+function updateTopStats(){
+  setText(totalSegsEl, String(getTotalSegments()));
+  const bits = state.topicOrder.map(id=>{
+    const t = state.topics[id];
+    const n = topicSegCount(id);
+    return `${t?.name || id}:${n}`;
+  }).join("　");
+  setText(statusEl, bits ? `已載入：${bits}` : "尚未載入任何主題語料。");
+  setText($("#topicCount"), String(state.topicOrder.length));
+  saveState();
+}
+function moodDotHTML(moodKey){
+  if (!moodKey || !MOODS[moodKey]) return "";
+  const c = MOODS[moodKey].color;
+  return `<span class="dot" style="background:${c}"></span>`;
+}
+function renderCalendar(y, m){
+  setText($("#ym"), `${y} 年 ${m+1} 月`);
+  const grid = $("#grid"); grid.innerHTML = "";
+
+  const first = new Date(y, m, 1);
+  const startDow = first.getDay();
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+
+  for (let i=0;i<startDow;i++){
+    const cell = document.createElement("div");
+    cell.className = "day muted";
+    cell.innerHTML = `<div class="num"></div><div class="badges"></div>`;
+    grid.appendChild(cell);
+  }
+
+  for (let d=1; d<=daysInMonth; d++){
+    const cellDate = new Date(y, m, d);
+    const key = ymd(cellDate);
+    const cell = document.createElement("div");
+    cell.className = "day";
+    cell.dataset.ymd = key;
+
+    const isToday = key === ymd(new Date());
+    if (isToday) cell.classList.add("today");
+    if (selectedYMD && key === selectedYMD) cell.classList.add("selected");
+
+    const day = state.days[key];
+    const locked = day && day.lockedIndex !== null && day.lockedIndex !== undefined;
+    const hasHistory = day && day.history && day.history.length > 0;
+    const hasFav = day && day.fav && day.fav.length > 0;
+    const mood = day && day.mood ? day.mood : null;
+
+    const badges = [];
+    if (locked) badges.push(`<span class="badge lock">鎖定</span>`);
+    else if (hasHistory) badges.push(`<span class="badge">已生成</span>`);
+    if (hasFav) badges.push(`<span class="badge">收藏</span>`);
+    if (mood) badges.push(moodDotHTML(mood));
+
+    cell.innerHTML = `<div class="num">${d}</div><div class="badges">${badges.join(" ")}</div>`;
+    cell.addEventListener("click", ()=>{
+      if (getTotalSegments() < 40){ showWarn("你還沒載入足夠語料。先去「設定 → 主題管理」載入一個主題到片段 40+。"); return; }
+      selectDate(key);
+    });
+    grid.appendChild(cell);
+  }
+}
+function refreshCalendar(){ renderCalendar(viewYear, viewMonth); }
+
+/* Topic selects */
+function buildRouteSelect(){
+  const route = $("#routeSelect");
+  route.innerHTML = "";
+  const opt0 = document.createElement("option");
+  opt0.value = "auto"; opt0.textContent = "自動（關鍵詞）";
+  route.appendChild(opt0);
+  for (const id of state.topicOrder){
+    const t = state.topics[id];
+    const opt = document.createElement("option");
+    opt.value = id;
+    opt.textContent = t?.name || id;
+    route.appendChild(opt);
+  }
+  route.value = "auto";
+}
+function refreshTopicUI(){
+  buildRouteSelect();
+  renderTopicManager();
+  updateTopStats();
+  refreshCalendar();
+}
+
+/* Topic manager */
+function safeTopicIdFromName(name){
+  const base = (name || "topic").toLowerCase().replace(/\s+/g,"-").replace(/[^a-z0-9\-\_\u4e00-\u9fff]/g,"").slice(0,18) || "topic";
+  let id = base;
+  let i = 2;
+  while (state.topics[id]){ id = `${base}-${i++}`; }
+  return id;
+}
+function addTopic(){
+  const name = ($("#newTopicName").value || "").trim();
+  const kw = parseKw($("#newTopicKw").value || "");
+  if (!name){ openModal("提醒", "主題名稱不要空白。", [{text:"好", primary:true}]); return; }
+  const id = safeTopicIdFromName(name);
+  state.topics[id] = { id, name, keywords: kw, sources:[], segments:[] };
+  state.topicOrder.push(id);
+  $("#newTopicName").value = ""; $("#newTopicKw").value = "";
+  saveState();
+  refreshTopicUI();
+  showOk(`已新增主題：${name}`);
+}
+function renameTopic(id, newName){
+  const t = state.topics[id];
+  if (!t) return;
+  const nn = (newName || "").trim();
+  if (!nn){ showWarn("主題名稱不能空白。"); return; }
+  t.name = nn;
+  saveState();
+  refreshTopicUI();
+  showOk("已更新主題名稱。");
+}
+function updateTopicKw(id, kwStr){
+  const t = state.topics[id];
+  if (!t) return;
+  t.keywords = parseKw(kwStr || "");
+  saveState();
+  refreshTopicUI();
+  showOk("已更新關鍵詞。");
+}
+async function deleteTopic(id){
+  if (!state.topics[id]) return;
+  if (state.topicOrder.length <= 1){
+    showWarn("至少要保留 1 個主題。");
+    return;
+  }
+  const name = state.topics[id].name || id;
+  if (!(await askConfirm("刪除主題", `要刪除主題「${name}」嗎？\n\n語料來源會被刪掉，但你日曆已生成的文字不會消失。`, "刪除", "取消"))) return;
+  delete state.topics[id];
+  state.topicOrder = state.topicOrder.filter(x=>x!==id);
+  saveState();
+  refreshTopicUI();
+  showOk(`已刪除主題：${name}`);
+}
+function fmtTime(ts){
+  try{
+    const d = new Date(ts);
+    return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  }catch{ return ""; }
+}
+function openTopicPreview(id){
+  const t = state.topics[id];
+  if (!t){ showWarn("主題不存在。"); return; }
+  const wrap = document.createElement("div");
+  const info = document.createElement("div");
+  info.className="small";
+  info.textContent = `主題：${t.name}（總片段 ${t.segments.length}）`;
+  wrap.appendChild(info);
+
+  const ta = document.createElement("textarea");
+  ta.style.minHeight = "300px";
+  ta.value = (t.segments || []).slice(0, 500).join("\n");
+  wrap.appendChild(ta);
+
+  const note = document.createElement("div");
+  note.className="small";
+  note.style.marginTop="8px";
+  note.textContent = "只顯示前 500 段片段（避免卡頓）。";
+  wrap.appendChild(note);
+
+  openModal("查看主題內容（片段預覽）", wrap, [{text:"關閉", primary:true}]);
+}
+
+function sidFromFile(name){
+  return "src-" + hashStringToInt(name + "|" + nowTs() + "|" + Math.random()).toString(16);
+}
+function readFileAsText(file){
+  return new Promise((res, rej)=>{
+    const fr = new FileReader();
+    fr.onload = ()=>res(String(fr.result || ""));
+    fr.onerror = rej;
+    fr.readAsText(file, "utf-8");
+  });
+}
+async function importFileToTopic(topicId, file){
+  const text = await readFileAsText(file);
+  let data;
+  try{ data = JSON.parse(text); }catch{ throw new Error("JSON 解析失敗：檔案不是合法 JSON。"); }
+  const texts = extractAssistantStrings(data);
+  const segs = buildSegmentsMixed(texts);
+  const t = state.topics[topicId];
+  if (!t) throw new Error("主題不存在。");
+  if (!Array.isArray(t.sources)) t.sources = [];
+  t.sources.push({
+    sid: sidFromFile(file.name || "unnamed.json"),
+    filename: file.name || "unnamed.json",
+    importedAt: nowTs(),
+    segments: segs,
+    textsCount: texts.length
+  });
+  rebuildTopicSegments(t);
+  saveState();
+  refreshTopicUI();
+  showOk(`已加入語料到「${t.name}」：這份檔片段 ${segs.length}；主題總片段 ${t.segments.length}。`);
+}
+async function removeSource(topicId, sid){
+  const t = state.topics[topicId];
+  if (!t) return;
+  const src = (t.sources || []).find(x=>x.sid === sid);
+  const fname = src?.filename || sid;
+  if (!(await askConfirm("刪除語料", `要刪除這份語料嗎？\n主題：${t.name}\n檔案：${fname}\n\n只會刪掉這份檔案的語料。`, "刪除", "取消"))) return;
+  t.sources = (t.sources || []).filter(x=>x.sid !== sid);
+  rebuildTopicSegments(t);
+  saveState();
+  refreshTopicUI();
+  showOk("已刪除該份語料。");
+}
+async function clearTopicCorpus(topicId){
+  const t = state.topics[topicId];
+  if (!t) return;
+  if (!(await askConfirm("清空主題語料", `要清空主題「${t.name}」的全部語料嗎？\n（只清空語料來源，不會刪你日曆已生成的文字）`, "清空", "取消"))) return;
+  t.sources = [];
+  t.segments = [];
+  saveState();
+  refreshTopicUI();
+  showOk(`已清空：${t.name}`);
+}
+
+function renderTopicManager(){
+  const box = $("#topicList");
+  box.innerHTML = "";
+  for (const id of state.topicOrder){
+    const t = state.topics[id];
+    if (!t) continue;
+
+    const item = document.createElement("div");
+    item.className = "topic-item";
+
+    const top = document.createElement("div");
+    top.className = "top";
+
+    const left = document.createElement("div");
+    left.style.flex = "1";
+    left.style.minWidth = "260px";
+
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.value = t.name || id;
+    nameInput.placeholder = "主題名稱";
+    left.appendChild(nameInput);
+
+    const kwInput = document.createElement("input");
+    kwInput.type = "text";
+    kwInput.value = (t.keywords || []).join(",");
+    kwInput.placeholder = "關鍵詞（逗號分隔）";
+    kwInput.style.marginTop = "8px";
+    left.appendChild(kwInput);
+
+    const btns = document.createElement("div");
+    btns.className = "inline";
+    btns.style.justifyContent = "flex-end";
+    btns.style.alignItems = "flex-start";
+
+    const saveName = document.createElement("button");
+    saveName.className = "btn small primary";
+    saveName.textContent = "保存改名";
+    saveName.onclick = ()=> renameTopic(id, nameInput.value);
+
+    const saveKw = document.createElement("button");
+    saveKw.className = "btn small";
+    saveKw.textContent = "保存關鍵詞";
+    saveKw.onclick = ()=> updateTopicKw(id, kwInput.value);
+
+    const preview = document.createElement("button");
+    preview.className = "btn small";
+    preview.textContent = "查看內容";
+    preview.onclick = ()=> openTopicPreview(id);
+
+    const upLabel = document.createElement("label");
+    upLabel.className = "btn small primary";
+    upLabel.style.cursor = "pointer";
+    upLabel.textContent = "加入語料（選 JSON）";
+
+    const upInput = document.createElement("input");
+    upInput.type = "file";
+    upInput.accept = ".json,application/json";
+    upInput.className = "hide";
+    upInput.onchange = async (e)=>{
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try{ await importFileToTopic(id, f); }catch(err){ showWarn(String(err?.message || err)); }
+      e.target.value = "";
+    };
+    upLabel.appendChild(upInput);
+
+    const clearBtn = document.createElement("button");
+    clearBtn.className = "btn small danger";
+    clearBtn.textContent = "清空此主題語料";
+    clearBtn.onclick = async ()=>{ try{ await clearTopicCorpus(id); }catch(e){ showWarn(String(e?.message||e)); } };
+
+    const delTopic = document.createElement("button");
+    delTopic.className = "btn small danger";
+    delTopic.textContent = "刪除主題";
+    delTopic.onclick = async ()=>{ try{ await deleteTopic(id); }catch(e){ showWarn(String(e?.message||e)); } };
+
+    btns.appendChild(saveName);
+    btns.appendChild(saveKw);
+    btns.appendChild(preview);
+    btns.appendChild(upLabel);
+    btns.appendChild(clearBtn);
+    btns.appendChild(delTopic);
+
+    top.appendChild(left);
+    top.appendChild(btns);
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const segN = t.segments.length;
+    const srcN = (t.sources || []).length;
+    meta.innerHTML = `<div>id: <span class="kbd">${id}</span></div><div>語料份數: ${srcN}</div><div>主題總片段: ${segN}</div>`;
+    item.appendChild(top);
+    item.appendChild(meta);
+
+    const sourcesWrap = document.createElement("div");
+    sourcesWrap.className = "source";
+
+    const sTitle = document.createElement("div");
+    sTitle.className = "small";
+    sTitle.textContent = "語料來源（可單獨刪除某一份 JSON）";
+    sourcesWrap.appendChild(sTitle);
+
+    if (!(t.sources || []).length){
+      const empty = document.createElement("div");
+      empty.className = "small";
+      empty.textContent = "（目前沒有語料。點「加入語料（選 JSON）」上傳。）";
+      sourcesWrap.appendChild(empty);
+    } else {
+      for (const src of t.sources){
+        const row = document.createElement("div");
+        row.className = "source-row";
+
+        const l = document.createElement("div");
+        l.className = "left";
+        const line1 = document.createElement("div");
+        line1.innerHTML = `<strong>${src.filename || "unnamed.json"}</strong>`;
+        const line2 = document.createElement("div");
+        line2.className = "small";
+        line2.textContent = `匯入：${fmtTime(src.importedAt)}　｜　片段：${(src.segments||[]).length}${src.textsCount !== null ? `　｜　段落：${src.textsCount}` : ""}`;
+        l.appendChild(line1);
+        l.appendChild(line2);
+
+        const r = document.createElement("div");
+        r.className = "right";
+
+        const prev = document.createElement("button");
+        prev.className = "btn small";
+        prev.textContent = "預覽這份";
+        prev.onclick = ()=>{
+          const wrap = document.createElement("div");
+          const info = document.createElement("div");
+          info.className="small";
+          info.textContent = `檔案：${src.filename}（片段 ${(src.segments||[]).length}）`;
+          wrap.appendChild(info);
+          const ta = document.createElement("textarea");
+          ta.style.minHeight = "280px";
+          ta.value = (src.segments || []).slice(0, 500).join("\n");
+          wrap.appendChild(ta);
+          const note = document.createElement("div");
+          note.className="small";
+          note.style.marginTop="8px";
+          note.textContent = "只顯示前 500 段片段。";
+          wrap.appendChild(note);
+          openModal("預覽語料檔", wrap, [{text:"關閉", primary:true}]);
+        };
+
+        const rm = document.createElement("button");
+        rm.className = "btn small danger";
+        rm.textContent = "刪除這份語料";
+        rm.onclick = async ()=>{ try{ await removeSource(id, src.sid); }catch(e){ showWarn(String(e?.message||e)); } };
+
+        r.appendChild(prev);
+        r.appendChild(rm);
+
+        row.appendChild(l);
+        row.appendChild(r);
+        sourcesWrap.appendChild(row);
+      }
+    }
+
+    item.appendChild(sourcesWrap);
+    box.appendChild(item);
+  }
+  setText($("#topicCount"), String(state.topicOrder.length));
+}
+
+/* Date selection / day operations */
+function updateDayMeta(day){
+  setText(usedEl, String(day.used));
+  setText(modeEl, dayMode(day));
+  setText(histCountEl, String(day.history.length));
+  setText(favCountEl, String((day.fav || []).length));
+
+  const lockBtn = $("#lock");
+  lockBtn.textContent = (day.lockedIndex !== null && day.lockedIndex !== undefined) ? "取消鎖定" : "鎖定";
+
+  const idx = currentShownIndex(day);
+  const reacts = (idx !== null && day.reactionsByIndex && day.reactionsByIndex[idx]) ? day.reactionsByIndex[idx] : {};
+  setText(rLove, String(reacts.love || 0));
+  setText(rLol, String(reacts.lol || 0));
+  setText(rCry, String(reacts.cry || 0));
+  setText(rAngry, String(reacts.angry || 0));
+
+  renderComments(day, idx);
+  saveState();
+}
+function currentShownIndex(day){
+  if (day.lockedIndex !== null && day.lockedIndex !== undefined) return day.lockedIndex;
+  if (day.lastShownIndex !== null && day.lastShownIndex !== undefined) return day.lastShownIndex;
+  if (day.history.length) return day.history.length - 1;
+  return null;
+}
+function showHistoryItem(day, idx){
+  const item = day.history[idx];
+  if (!item) return;
+  setText(outputEl, item.reply);
+  const tname = state.topics[item.topic]?.name || "（已刪除主題）";
+  setText(selTopicEl, tname);
+  day.lastShownIndex = idx;
+  updateDayMeta(day);
+}
+function renderHistoryList(day){
+  const box = $("#history"); box.innerHTML = "";
+  if (!day.history.length){ box.innerHTML = `<div class="small" style="padding:8px 0">（還沒有歷史。）</div>`; return; }
+  for (let i=day.history.length-1;i>=0;i--){
+    const item = day.history[i];
+    const div = document.createElement("div"); div.className = "hist-item";
+    const meta = document.createElement("div"); meta.className = "hist-meta";
+
+    const tname = state.topics[item.topic]?.name || "（已刪除主題）";
+    const tag1 = document.createElement("span"); tag1.className="tag"; tag1.textContent = tname;
+    const tag2 = document.createElement("span"); tag2.className="tag grey";
+    const dt = new Date(item.ts); tag2.textContent = `${pad2(dt.getHours())}:${pad2(dt.getMinutes())}`;
+    meta.appendChild(tag1); meta.appendChild(tag2);
+
+    const isLocked = (day.lockedIndex === i);
+    if (isLocked){ const tag3=document.createElement("span"); tag3.className="tag grey"; tag3.textContent="鎖定"; meta.appendChild(tag3); }
+
+    const isFav = (day.fav || []).includes(i);
+    if (isFav){ const tag4=document.createElement("span"); tag4.className="tag fav"; tag4.textContent="收藏"; meta.appendChild(tag4); }
+
+    const btns = document.createElement("div"); btns.className="inline"; btns.style.marginTop="6px";
+    const openBtn = document.createElement("button"); openBtn.className="btn small"; openBtn.textContent="查看這段";
+    openBtn.onclick = ()=>{ showHistoryItem(day, i); clearMsg(); };
+    btns.appendChild(openBtn);
+
+    const content = document.createElement("div"); content.textContent = item.reply;
+    div.appendChild(meta); div.appendChild(content); div.appendChild(btns);
+    box.appendChild(div);
+  }
+}
+function selectDate(key){
+  selectedYMD = key;
+  clearMsg();
+  refreshCalendar();
+  const day = getDayObj(key);
+  setText(selDateEl, key);
+
+  let idxToShow = null;
+  if (day.lockedIndex !== null && day.lockedIndex !== undefined) idxToShow = day.lockedIndex;
+  else if (day.used >= DAILY_QUOTA && day.history.length) idxToShow = day.history.length - 1;
+  else if (day.lastShownIndex !== null && day.lastShownIndex !== undefined) idxToShow = day.lastShownIndex;
+  else if (day.history.length) idxToShow = day.history.length - 1;
+
+  if (idxToShow !== null && day.history[idxToShow]) showHistoryItem(day, idxToShow);
+  else {
+    setText(outputEl, "（這天還沒有生成。按「重抽」或用輸入框生成。）");
+    setText(selTopicEl, "—");
+    updateDayMeta(day);
+  }
+  renderHistoryList(day);
+  refreshStats();
+}
+
+/* Generate */
+function effectiveTopic(){
+  const route = $("#routeSelect").value;
+  if (route !== "auto") return route;
+  const ut = $("#userText").value || "";
+  return routeTopic(ut);
+}
+function canGenerate(day){
+  if (day.lockedIndex !== null && day.lockedIndex !== undefined) return false;
+  if (day.used >= DAILY_QUOTA) return false;
+  return true;
+}
+function generateForSelected(fromText){
+  if (!selectedYMD){ showWarn("先點日曆選一天。"); return; }
+  const day = getDayObj(selectedYMD);
+
+  if (!canGenerate(day)){
+    const idx = currentShownIndex(day);
+    if (idx !== null) showHistoryItem(day, idx);
+    showWarn(day.lockedIndex !== null && day.lockedIndex !== undefined ? "這天已鎖定。要改就先取消鎖定。" : "這天額度用完了，已固定在最後一段。");
+    return;
+  }
+
+  const topicId = effectiveTopic();
+  const ut = fromText ? ($("#userText").value || "").trim() : "";
+  const reply = generateReplyStructured(topicId, ut, selectedYMD, `${day.used}|${nowTs()}`);
+  const tname = state.topics[topicId]?.name || topicId;
+  if (!reply){ showWarn(`「${tname}」語料片段太少（建議 40+）。先去主題管理載多一點。`); return; }
+
+  day.used += 1;
+  day.history.push({ reply, topic: topicId, ts: nowTs() });
+  day.lastShownIndex = day.history.length - 1;
+
+  saveState();
+  clearMsg();
+  showHistoryItem(day, day.lastShownIndex);
+  refreshCalendar();
+  renderHistoryList(day);
+}
+
+/* Lock/Fav */
+function toggleLock(){
+  if (!selectedYMD){ showWarn("先選一天。"); return; }
+  const day = getDayObj(selectedYMD);
+  const idx = currentShownIndex(day);
+  if (idx === null){ showWarn("這天還沒有回覆可鎖定。"); return; }
+  if (day.lockedIndex !== null && day.lockedIndex !== undefined){ day.lockedIndex = null; showOk("已取消鎖定。"); }
+  else { day.lockedIndex = idx; showOk("已鎖定這段回覆。"); }
+  saveState();
+  updateDayMeta(day);
+  refreshCalendar();
+}
+function toggleFav(){
+  if (!selectedYMD){ showWarn("先選一天。"); return; }
+  const day = getDayObj(selectedYMD);
+  const idx = currentShownIndex(day);
+  if (idx === null){ showWarn("這天還沒有回覆可收藏。"); return; }
+
+  day.fav = day.fav || [];
+  const p = day.fav.indexOf(idx);
+  if (p >= 0){ day.fav.splice(p,1); showOk("已取消收藏。"); }
+  else { day.fav.push(idx); day.fav = Array.from(new Set(day.fav)).sort((a,b)=>a-b); showOk("已收藏。"); }
+  saveState();
+  updateDayMeta(day);
+  refreshCalendar();
+  renderHistoryList(day);
+  renderFavorites();
+}
+async function copyCurrent(){
+  const t = outputEl.textContent || "";
+  if (!t.trim()){ showWarn("沒有內容可複製。"); return; }
+  try{ await navigator.clipboard.writeText(t); showOk("已複製。"); }
+  catch{ showWarn("複製失敗（瀏覽器可能不允許）。你可以手動全選複製。"); }
+}
+
+/* Reactions */
+function bumpReaction(kind){
+  if (!selectedYMD){ showWarn("先選一天。"); return; }
+  const day = getDayObj(selectedYMD);
+  const idx = currentShownIndex(day);
+  if (idx === null){ showWarn("先生成一段回覆。"); return; }
+  day.reactionsByIndex = day.reactionsByIndex || {};
+  day.reactionsByIndex[idx] = day.reactionsByIndex[idx] || {};
+  day.reactionsByIndex[idx][kind] = (day.reactionsByIndex[idx][kind] || 0) + 1;
+  saveState();
+  updateDayMeta(day);
+}
+
+/* Comments */
+function renderComments(day, idx){
+  const list = $("#commentList"); list.innerHTML = "";
+  if (idx === null) return;
+  const arr = (day.commentsByIndex && day.commentsByIndex[idx]) ? day.commentsByIndex[idx] : [];
+  if (!arr.length){ list.innerHTML = `<div class="small" style="margin-top:10px">（還沒有留言。）</div>`; return; }
+  for (const c of arr){
+    const div = document.createElement("div"); div.className="comment";
+    const who = document.createElement("div"); who.className="who";
+    const left = document.createElement("div"); left.textContent = c.who === "baby" ? "寶寶" : "哥哥";
+    const right = document.createElement("div"); const dt = new Date(c.ts);
+    right.textContent = `${pad2(dt.getHours())}:${pad2(dt.getMinutes())}`;
+    who.appendChild(left); who.appendChild(right);
+    const body = document.createElement("div"); body.textContent = c.text;
+    div.appendChild(who); div.appendChild(body);
+    list.appendChild(div);
+  }
+}
+function addComment(){
+  if (!selectedYMD){ showWarn("先選一天。"); return; }
+  const day = getDayObj(selectedYMD);
+  const idx = currentShownIndex(day);
+  if (idx === null){ showWarn("先生成一段回覆，才能在那段底下留言。"); return; }
+  const who = $("#commentWho").value;
+  const text = ($("#commentText").value || "").trim();
+  if (!text){ showWarn("留言不能空白。"); return; }
+  day.commentsByIndex = day.commentsByIndex || {};
+  day.commentsByIndex[idx] = day.commentsByIndex[idx] || [];
+  day.commentsByIndex[idx].push({who, text, ts: nowTs()});
+  $("#commentText").value = "";
+  saveState();
+  updateDayMeta(day);
+  showOk("已留言。");
+}
+
+/* Mood */
+function setMood(moodKey){
+  if (!selectedYMD){ showWarn("先選一天。"); return; }
+  const day = getDayObj(selectedYMD);
+  day.mood = moodKey;
+  saveState();
+  refreshCalendar();
+  updateDayMeta(day);
+  showOk(`已記錄情緒：${MOODS[moodKey].name}`);
+  refreshStats();
+}
+
+/* Favorites */
+function getAllFavorites(){
+  const items = [];
+  for (const [date, day] of Object.entries(state.days)){
+    if (!day || !day.fav || !day.fav.length) continue;
+    for (const idx of day.fav){
+      const h = day.history && day.history[idx];
+      if (!h) continue;
+      items.push({ date, idx, topic:h.topic, ts:h.ts, reply:h.reply });
+    }
+  }
+  items.sort((a,b)=> (b.ts||0) - (a.ts||0));
+  return items;
+}
+function renderFavorites(){
+  const q = ($("#favSearch").value || "").trim();
+  const grid = $("#favGrid"); grid.innerHTML = "";
+  const items = getAllFavorites().filter(it=>{
+    if (!q) return true;
+    const tname = state.topics[it.topic]?.name || "";
+    return it.reply.includes(q) || tname.includes(q) || it.date.includes(q);
+  });
+  if (!items.length){ grid.innerHTML = `<div class="small">（目前沒有符合的收藏。）</div>`; return; }
+  for (const it of items){
+    const card = document.createElement("div"); card.className="fav-card";
+    const head = document.createElement("div"); head.className="fav-head";
+    head.innerHTML = `<div>${it.date} · ${state.topics[it.topic]?.name || "（已刪除主題）"}</div><div>#${it.idx+1}</div>`;
+    const body = document.createElement("div"); body.textContent = it.reply;
+    const btns = document.createElement("div"); btns.className="inline"; btns.style.marginTop="10px";
+    const jump = document.createElement("button"); jump.className="btn small"; jump.textContent="跳轉到那天";
+    jump.onclick = ()=>{
+      switchPage("calendar");
+      const [y,m] = it.date.split("-").map(x=>parseInt(x,10));
+      viewYear=y; viewMonth=m-1;
+      refreshCalendar();
+      selectDate(it.date);
+      const day = getDayObj(it.date);
+      showHistoryItem(day, it.idx);
+      closeModal();
+    };
+    btns.appendChild(jump);
+    card.appendChild(head); card.appendChild(body); card.appendChild(btns);
+    grid.appendChild(card);
+  }
+}
+
+/* Stats */
+function refreshStats(){
+  setText($("#statMonth"), `${viewYear}-${pad2(viewMonth+1)}`);
+  const moodCounts = Object.fromEntries(Object.keys(MOODS).map(k=>[k,0]));
+  let genCount = 0;
+  const topicCounts = Object.fromEntries(state.topicOrder.map(id=>[id,0]));
+  for (const [date, day] of Object.entries(state.days)){
+    const [yy,mm] = date.split("-").map(x=>parseInt(x,10));
+    if (yy !== viewYear || (mm-1) !== viewMonth) continue;
+    if (day.mood && moodCounts[day.mood] !== undefined) moodCounts[day.mood] += 1;
+    genCount += (day.history ? day.history.length : 0);
+    if (day.history){
+      for (const h of day.history){
+        if (topicCounts[h.topic] === undefined) topicCounts[h.topic] = 0;
+        topicCounts[h.topic] += 1;
+      }
+    }
+  }
+  setText($("#genCountMonth"), String(genCount));
+
+  const moodBox = $("#moodStats"); moodBox.innerHTML = "";
+  for (const [k,v] of Object.entries(moodCounts)){
+    const pill = document.createElement("div");
+    pill.className = "pill";
+    pill.innerHTML = `<span class="dot" style="background:${MOODS[k].color}; margin-right:8px"></span>${MOODS[k].name} <strong style="margin-left:6px">${v}</strong>`;
+    moodBox.appendChild(pill);
+  }
+  const tBox = $("#topicStats"); tBox.innerHTML = "";
+  for (const id of state.topicOrder){
+    const t = state.topics[id];
+    const pill = document.createElement("div");
+    pill.className = "pill";
+    pill.innerHTML = `${t?.name || id} <strong style="margin-left:6px">${topicCounts[id] || 0}</strong>`;
+    tBox.appendChild(pill);
+  }
+}
+
+/* Sync */
+function downloadJson(filename, obj){
+  const blob = new Blob([JSON.stringify(obj, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 500);
+}
+function exportAll(){
+  const payload = { version:"4.3", exportedAt:new Date().toISOString(), state };
+  downloadJson(`mistpink_calendar_backup_v43_${ymd(new Date())}.json`, payload);
+  showOk("已匯出同步檔。你可以把它放到 iCloud/Google Drive，再在另一台匯入。");
+}
+async function importAll(file){
+  const text = await readFileAsText(file);
+  let data;
+  try{ data = JSON.parse(text); }catch{ throw new Error("匯入失敗：不是合法 JSON。"); }
+  const incoming = data.state || data;
+  if (!incoming || !incoming.topics || !incoming.days) throw new Error("匯入檔格式不對（找不到 state.topics/days）。");
+
+  state.anniversaries = incoming.anniversaries || [];
+  state.topicOrder = Array.isArray(incoming.topicOrder) ? incoming.topicOrder : Object.keys(incoming.topics || {});
+  state.topics = incoming.topics;
+  state.days = incoming.days;
+
+  for (const id of state.topicOrder){
+    if (!state.topics[id]) state.topics[id] = { id, name:id, keywords:[], sources:[], segments:[] };
+    const t = state.topics[id];
+    if (!("keywords" in t)) t.keywords = [];
+    if (!("sources" in t)) t.sources = [];
+    if (!("segments" in t)) t.segments = [];
+    if (t.sources.length === 0 && Array.isArray(t.segments) && t.segments.length){
+      t.sources = [{
+        sid: "legacy-" + id,
+        filename: "（舊版本匯入）",
+        importedAt: nowTs(),
+        segments: t.segments.slice(),
+        textsCount: null
+      }];
+    }
+    rebuildTopicSegments(t);
+  }
+
+  saveState();
+  refreshTopicUI(); renderFavorites(); refreshStats(); renderAnnivList();
+  showOk("已匯入完成。");
+}
+
+/* Anniversaries */
+function renderAnnivList(){
+  const box = $("#annivList");
+  const arr = state.anniversaries || [];
+  if (!arr.length){ box.textContent = "（目前沒有紀念日。）"; return; }
+  const lines = arr.slice().sort((a,b)=> (a.date||"").localeCompare(b.date||""))
+    .map((a,i)=> `${i+1}. ${a.date}｜${a.title || "（無標題）"}`);
+  box.textContent = lines.join("\n");
+}
+function addAnniv(){
+  const date = ($("#annivDate").value || "").trim();
+  const title = ($("#annivTitle").value || "").trim();
+  const body = ($("#annivBody").value || "").trim();
+  if (!date){ openModal("提醒", "請先選日期。", [{text:"好", primary:true}]); return; }
+  if (!body){ openModal("提醒", "內容不要空白。", [{text:"好", primary:true}]); return; }
+  state.anniversaries = state.anniversaries || [];
+  state.anniversaries.push({date, title, body});
+  saveState(); renderAnnivList();
+  openModal("已新增", "到那天會跳彈窗。", [{text:"好", primary:true}]);
+}
+async function clearAnniv(){
+  if (!(await askConfirm("清空紀念日", "要清空全部紀念日嗎？", "清空", "取消"))) return;
+  state.anniversaries = [];
+  saveState(); renderAnnivList();
+}
+function checkAnniversaryToday(){
+  const today = ymd(new Date());
+  const hit = (state.anniversaries || []).filter(a=>a.date === today);
+  if (!hit.length) return;
+  const a = hit[0];
+  openModal(a.title || "今天是特別的日子", a.body, [{text:"知道了", primary:true}]);
+}
+$("#annivAdd").addEventListener("click", addAnniv);
+$("#annivClear").addEventListener("click", async ()=>{ try{ await clearAnniv(); }catch(e){ showWarn(String(e?.message||e)); } });
+
+/* Page switching */
+function switchPage(page){
+  $$(".tab").forEach(t=>t.classList.toggle("active", t.dataset.page === page));
+  $("#page-calendar").classList.add("hide");
+  $("#page-favorites").classList.add("hide");
+  $("#page-stats").classList.add("hide");
+  $("#page-settings").classList.add("hide");
+  $("#page-"+page).classList.remove("hide");
+  if (page === "favorites") renderFavorites();
+  if (page === "stats") refreshStats();
+  if (page === "settings") { renderAnnivList(); renderTopicManager(); }
+}
+$$(".tab").forEach(btn=> btn.addEventListener("click", ()=> switchPage(btn.dataset.page)));
+$("#goManage").addEventListener("click", ()=> switchPage("settings"));
+
+/* Wire calendar nav */
+renderDow();
+refreshTopicUI();
+renderCalendar(viewYear, viewMonth);
+renderAnnivList();
+renderFavorites();
+refreshStats();
+
+$("#prev").addEventListener("click", ()=>{
+  viewMonth--; if (viewMonth < 0){ viewMonth=11; viewYear--; }
+  renderCalendar(viewYear, viewMonth); refreshStats();
+});
+$("#next").addEventListener("click", ()=>{
+  viewMonth++; if (viewMonth > 11){ viewMonth=0; viewYear++; }
+  renderCalendar(viewYear, viewMonth); refreshStats();
+});
+$("#todayBtn").addEventListener("click", ()=>{
+  const now = new Date();
+  viewYear = now.getFullYear(); viewMonth = now.getMonth();
+  renderCalendar(viewYear, viewMonth); refreshStats();
+});
+
+/* Actions */
+$("#reroll").addEventListener("click", ()=>generateForSelected(false));
+$("#genFromText").addEventListener("click", ()=>generateForSelected(true));
+$("#lock").addEventListener("click", toggleLock);
+$("#fav").addEventListener("click", toggleFav);
+$("#copy").addEventListener("click", copyCurrent);
+$("#addComment").addEventListener("click", addComment);
+$("#addTopicBtn").addEventListener("click", addTopic);
+
+$$(".react[data-react]").forEach(b=> b.addEventListener("click", ()=> bumpReaction(b.dataset.react)));
+$$(".react[data-mood]").forEach(b=> b.addEventListener("click", ()=> setMood(b.dataset.mood)));
+
+$("#resetAll").addEventListener("click", async ()=>{
+  if (!(await askConfirm("清除全部資料", "真的要清除全部資料嗎？\n（語料、日曆回覆、收藏、留言、反應、紀念日、主題都會清掉）", "清除", "取消"))) return;
+  state = defaultState(); saveState();
+  selectedYMD = null;
+  setText(selDateEl, "—");
+  setText(selTopicEl, "—");
+  setText(outputEl, "（已清除。請到設定 → 主題管理重新載入語料。）");
+  refreshTopicUI();
+  renderCalendar(viewYear, viewMonth);
+  $("#history").innerHTML = "";
+  $("#commentList").innerHTML = "";
+  setText(histCountEl, "0");
+  setText(favCountEl, "0");
+  setText(usedEl, "0");
+  setText(modeEl, "—");
+  clearMsg();
+  showOk("已清除完成。");
+  renderFavorites(); refreshStats(); renderAnnivList();
+});
+
+$("#exportAll").addEventListener("click", exportAll);
+$("#importAll").addEventListener("change", async (e)=>{
+  const f = e.target.files?.[0];
+  if (!f) return;
+  try{ await importAll(f); }catch(err){ showWarn(String(err?.message || err)); }
+  e.target.value = "";
+});
+$("#favRefresh").addEventListener("click", renderFavorites);
+$("#favSearch").addEventListener("input", ()=>{
+  clearTimeout(window.__favT);
+  window.__favT = setTimeout(renderFavorites, 120);
+});
+
+$("#overlay").addEventListener("click", (e)=>{
+  if (e.target.id === "overlay") closeModal();
+});
+
+/* Generation helpers */
+function currentShownIndex(day){
+  if (day.lockedIndex !== null && day.lockedIndex !== undefined) return day.lockedIndex;
+  if (day.lastShownIndex !== null && day.lastShownIndex !== undefined) return day.lastShownIndex;
+  if (day.history.length) return day.history.length - 1;
+  return null;
+}
+
+/* Ready */
+requireUnlock();
+checkAnniversaryToday();
+</script>
+</body>
+</html>
